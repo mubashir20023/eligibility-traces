@@ -118,6 +118,8 @@ class Args:
     """QRC-ET: theta input -- "features" (Q-head features) or "extra_channels" (channels after q_channels)."""
     q_lambda: bool = False
     """Online Watkins Q(lambda): drop the gradient-correction terms (Q update = delta * trace)."""
+    corr_scale: float = 1.0
+    """R45: scale of QRC's gradient-correction terms (1 = QRC, 0 = delta * trace only, as --q_lambda)."""
     freeze_body: bool = False
     """Keep all layers except the head fixed (Q and h networks)."""
     """network architecture"""
@@ -840,6 +842,9 @@ def update_step_qrc_agent(agent_state, transition, terminated, truncated, is_non
             tree.scale(-h_t, q_grads),  # -h * ∇q
             q_update,
         )
+    if config.corr_scale != 1.0 and config.gradient_correction:  # R45: scale only the gradient-correction terms
+        _base = tree.scale(td_error, grad_q_trace_t)
+        q_update = tree.add(_base, tree.scale(config.corr_scale, tree.add(q_update, tree.neg(_base))))
     if config.q_lambda:  # online Watkins Q(lambda): no gradient correction
         q_update = tree.scale(td_error, grad_q_trace_t)
     if config.freeze_body:

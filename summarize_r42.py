@@ -64,6 +64,11 @@ for e in os.scandir("logs"):
     m = pat.search(p)
     if m:
         found[p] = m
+for p in cache:                      # archived runs (folders removed) are read from the cache
+    if p not in found:
+        m = pat.search(p)
+        if m:
+            found[p] = m
 todo = [p for p in found if p not in cache]
 if todo:
     from concurrent.futures import ThreadPoolExecutor

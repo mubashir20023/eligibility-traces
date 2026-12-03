@@ -292,3 +292,13 @@ for _m in (1, 8, 32, 128):
         if _id not in gym.envs.registry:
             gym.register(id=_id, entry_point=MultiChainPaperEnv, kwargs=dict(m=_m, n=_n, features=_feat),
                          max_episode_steps=100)
+
+# R46: the R40 shared codes again, but with NEW random codes (code_seed 1, 2, 3; R40 used code_seed 0),
+# so the result does not depend on one lucky or unlucky code.
+for _cs in (1, 2, 3):
+    for _p in (0.2, 0.9):
+        for _D, _k in R40_CODES[1:]:
+            _id = f"MultiChainCodeS{_cs}-m32-n4-p{_p}-D{_D}-k{_k}-v0"
+            if _id not in gym.envs.registry:
+                gym.register(id=_id, entry_point=MultiChainCodeEnv,
+                             kwargs=dict(m=32, n=4, p=_p, code_dim=_D, k=_k, code_seed=_cs), max_episode_steps=100)
